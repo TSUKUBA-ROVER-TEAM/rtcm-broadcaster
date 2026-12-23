@@ -26,6 +26,7 @@ async def read_serial(
                     config.port,
                     config.baudrate,
                     timeout=0.2,
+                    exclusive=True,
                 )
                 LOG.info(
                     "Serial connected port=%s baudrate=%d", config.port, config.baudrate

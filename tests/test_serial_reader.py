@@ -16,9 +16,10 @@ def test_serial_reconnect_and_cancellation(monkeypatch):
         class Device:
             in_waiting = 2
 
-            def __init__(self, port, baudrate, *, timeout):
+            def __init__(self, port, baudrate, *, timeout, exclusive):
                 assert threading.get_ident() != main_thread
                 assert (port, baudrate, timeout) == ("COM4", 115200, 0.2)
+                assert exclusive
                 self.first_connection = not events
                 events.append("open")
 

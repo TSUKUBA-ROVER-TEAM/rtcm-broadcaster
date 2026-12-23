@@ -7,6 +7,7 @@ from pathlib import Path
 from serial.tools import list_ports
 
 from .config import Config, load_config
+from .lc29h import add_commands, run_receiver
 from .ntrip_caster import NtripCaster
 from .rtcm import RtcmFramer, message_id
 from .serial_reader import read_serial
@@ -79,7 +80,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Serial RTCM to NTRIP caster")
     parser.add_argument("--config", type=Path, default=Path("config.toml"))
     parser.add_argument("--list-ports", action="store_true")
+    add_commands(parser)
     args = parser.parse_args()
+    if args.operation and args.list_ports:
+        parser.error("--list-ports cannot be combined with a receiver command")
+    if args.operation == "survey-in" and not 0 <= args.duration <= 86400:
+        parser.error("--duration must be in 0..86400 seconds")
     if args.list_ports:
         ports = sorted(list_ports.comports())
         for port in ports:
@@ -97,11 +103,13 @@ def main() -> int:
         format="%(asctime)s %(levelname)s %(message)s",
     )
     try:
+        if args.operation:
+            return run_receiver(config.serial, args)
         asyncio.run(run(config))
     except KeyboardInterrupt:
         return 130
-    except OSError as exc:
-        LOG.error("Caster startup failed: %s", exc)
+    except (OSError, ValueError) as exc:
+        LOG.error("%s: %s", args.operation or "Caster startup", exc)
         return 1
     return 0
 
