@@ -1,0 +1,13 @@
+[serial]
+port = "/dev/ttyUSB0"
+baudrate = 115200
+
+[ntrip]
+host = "127.0.0.1"
+port = 2101
+mountpoint = "BASE"
+# auth = true  # RTK_BASE_USERNAME と RTK_BASE_PASSWORD を環境変数に設定
+
+[logging]
+level = "INFO"
+interval = 5.0
