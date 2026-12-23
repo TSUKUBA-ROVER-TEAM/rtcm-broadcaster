@@ -41,6 +41,17 @@ uv run rtcm-broadcaster save
 
 コマンドの出典は [Quectel LC29H (BS) GNSS Protocol Specification V1.1](https://manuals.plus/m/9b299af8297405e4ca861908ea520172b3f0434b00593aa8795fff881e3843af) です。
 
+## 既知の基地局座標を設定
+
+Caster と QGNSS を閉じて、固定したアンテナの基準点を **WGS84 ECEF X・Y・Z（m）** で指定します。下の数値は書式例です。実際のアンテナ座標に置き換えてください。
+
+```sh
+uv run rtcm-broadcaster fixed --x=-2472446.4619 --y=4828304.1363 --z=3343730.2653
+uv run rtcm-broadcaster save
+```
+
+保存成功後にボードを手動でリセットし、`uv run rtcm-broadcaster status` で `mode=2` と `configured_ecef_m` を確認します。Fixed モードでは Survey-in の待機は不要です。
+
 ## NTRIP 接続
 
 既定は `127.0.0.1:2101/BASE` です。LAN / Tailscale 経由で使う場合は、`config.toml` の `ntrip.host` を基地局の LAN または Tailscale IP に変更し、ローバー側にその IP、ポート `2101`、マウントポイント `BASE` を設定します。

@@ -106,3 +106,29 @@ def test_command_error_and_timeout(monkeypatch):
     monkeypatch.setattr(lc29h, "monotonic", lambda: next(ticks))
     with pytest.raises(TimeoutError, match=r"PQTMSAVEPAR.*rx_bytes=0, rtcm_frames=0"):
         receiver.command("PQTMSAVEPAR")
+
+
+def test_fixed_writes_ecef_only(monkeypatch):
+    port = FakePort([ACK])
+    monkeypatch.setattr(lc29h.serial, "Serial", lambda *a, **kw: port)
+    monkeypatch.setattr(lc29h, "read_burst", lambda device: next(device.replies))
+    args = Namespace(
+        operation="fixed",
+        x=Decimal("-2472446.4619"),
+        y=Decimal("4828304.1363"),
+        z=Decimal("3343730.2653"),
+    )
+    assert lc29h.run_receiver(SerialConfig("COM3"), args) == 0
+    assert port.sent == [
+        b"$PQTMCFGSVIN,W,2,0,0,-2472446.4619,4828304.1363,3343730.2653*2A\r\n"
+    ]
+
+
+def test_fixed_status_does_not_wait_for_survey_in(monkeypatch, capsys):
+    port = FakePort(
+        [sentence("PQTMCFGSVIN,OK,2,0,0,-2472446.4619,4828304.1363,3343730.2653")]
+    )
+    monkeypatch.setattr(lc29h.serial, "Serial", lambda *a, **kw: port)
+    monkeypatch.setattr(lc29h, "read_burst", lambda device: next(device.replies))
+    assert lc29h.run_receiver(SerialConfig("COM3"), Namespace(operation="status")) == 0
+    assert "mode=2" in capsys.readouterr().out

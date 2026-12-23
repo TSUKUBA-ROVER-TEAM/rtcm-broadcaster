@@ -166,6 +166,8 @@ def run_receiver(config: SerialConfig, args: argparse.Namespace) -> int:
                     f"accuracy_limit_m={accuracy} "
                     f"configured_ecef_m={x},{y},{z}"
                 )
+                if mode == "2":
+                    return 0
                 try:
                     fields = receiver.latest_status
                     if fields is None:
@@ -180,6 +182,10 @@ def run_receiver(config: SerialConfig, args: argparse.Namespace) -> int:
             case "survey-in":
                 receiver.command(f"{CFG},W,1,{args.duration},{args.accuracy:f},0,0,0")
                 print("Survey-in configuration acknowledged. Run save to persist it.")
+            case "fixed":
+                coordinates = ",".join(f"{axis:f}" for axis in (args.x, args.y, args.z))
+                receiver.command(f"{CFG},W,2,0,0,{coordinates}")
+                print("Fixed configuration acknowledged. Run save to persist it.")
             case "status-output":
                 receiver.command(f"PQTMCFGMSGRATE,W,{STATUS},{args.rate},1")
                 print(f"Survey-in status output rate set to {args.rate}.")
@@ -195,12 +201,21 @@ def accuracy_m(value: str) -> Decimal:
     return Decimal(value)
 
 
+def coordinate_m(value: str) -> Decimal:
+    if not re.fullmatch(r"[+-]?[0-9]{1,12}(?:\.[0-9]{1,12})?", value):
+        raise argparse.ArgumentTypeError(
+            "use a signed decimal ECEF coordinate in meters"
+        )
+    return Decimal(value)
+
+
 def add_commands(parser: argparse.ArgumentParser) -> None:
     commands = parser.add_subparsers(dest="operation")
     for name, help_text in (
         ("firmware", "Query the receiver firmware version"),
         ("status", "Read Survey-in settings and listen for status"),
         ("survey-in", "Set Survey-in mode"),
+        ("fixed", "Set Fixed mode with WGS84 ECEF antenna coordinates"),
         ("status-output", "Enable or disable Survey-in status messages"),
         ("save", "Save PQTM settings to receiver NVM"),
     ):
@@ -211,5 +226,10 @@ def add_commands(parser: argparse.ArgumentParser) -> None:
             command.add_argument(
                 "--accuracy", type=accuracy_m, default=Decimal("15"), metavar="METERS"
             )
+        if name == "fixed":
+            for axis in ("x", "y", "z"):
+                command.add_argument(
+                    f"--{axis}", type=coordinate_m, required=True, metavar="METERS"
+                )
         if name == "status-output":
             command.add_argument("--rate", type=int, choices=range(21), default=1)

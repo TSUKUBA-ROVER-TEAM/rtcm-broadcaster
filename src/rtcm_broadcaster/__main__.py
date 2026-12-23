@@ -86,6 +86,8 @@ def main() -> int:
         parser.error("--list-ports cannot be combined with a receiver command")
     if args.operation == "survey-in" and not 0 <= args.duration <= 86400:
         parser.error("--duration must be in 0..86400 seconds")
+    if args.operation == "fixed" and not any((args.x, args.y, args.z)):
+        parser.error("Fixed mode requires ECEF coordinates other than (0, 0, 0)")
     if args.list_ports:
         ports = sorted(list_ports.comports())
         for port in ports:
