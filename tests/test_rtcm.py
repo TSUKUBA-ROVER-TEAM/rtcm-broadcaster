@@ -1,6 +1,6 @@
 from pyrtcm import calc_crc24q
 
-from rtk_base.rtcm import RtcmFramer, message_id
+from rtcm_broadcaster.rtcm import RtcmFramer, message_id
 
 FRAME = bytes.fromhex("d300044ce00080ededd6")
 

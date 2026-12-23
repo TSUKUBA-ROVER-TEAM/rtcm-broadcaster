@@ -1,6 +1,6 @@
 import pytest
 
-from rtk_base.config import load_config
+from rtcm_broadcaster.config import load_config
 
 
 def test_defaults_and_auth(tmp_path, monkeypatch):
@@ -14,11 +14,11 @@ def test_defaults_and_auth(tmp_path, monkeypatch):
     )
     assert config.ntrip.host == "127.0.0.1"
     path.write_text('[serial]\nport="/dev/cu.usbserial"\n[ntrip]\nauth=true\n')
-    monkeypatch.delenv("RTK_BASE_USERNAME", raising=False)
-    with pytest.raises(ValueError, match="RTK_BASE_USERNAME"):
+    monkeypatch.delenv("RTCM_BROADCASTER_USERNAME", raising=False)
+    with pytest.raises(ValueError, match="RTCM_BROADCASTER_USERNAME"):
         load_config(path)
-    monkeypatch.setenv("RTK_BASE_USERNAME", "rover")
-    monkeypatch.setenv("RTK_BASE_PASSWORD", "secret")
+    monkeypatch.setenv("RTCM_BROADCASTER_USERNAME", "rover")
+    monkeypatch.setenv("RTCM_BROADCASTER_PASSWORD", "secret")
     assert load_config(path).ntrip.credentials == ("rover", "secret")
     assert "secret" not in repr(load_config(path))
 

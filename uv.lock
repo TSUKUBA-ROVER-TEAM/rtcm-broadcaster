@@ -94,7 +94,7 @@ wheels = [
 ]
 
 [[package]]
-name = "rtk-base"
+name = "rtcm-broadcaster"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

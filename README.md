@@ -1,4 +1,4 @@
-# RTK-GNSS 基地局 NTRIP Caster
+# rtcm-broadcaster — RTK-GNSS 基地局 NTRIP Caster
 
 Quectel LC29HBSMD（LC29H-BS）の USB シリアル出力から RTCM 3.x を取り込み、CRC-24Q を通過した元のフレームを NTRIP Rev1 / Rev2 で配信します。Python 3.12 で動作し、基地局に ROS 2 は不要です。
 
@@ -22,10 +22,10 @@ Ubuntu 24.04 / macOS の場合
 ```sh
 uv python install 3.12
 uv sync
-uv run rtk-base --list-ports
+uv run rtcm-broadcaster --list-ports
 cp config.example.toml config.toml
 # config.toml の serial.port を実際のポート名に変更
-uv run rtk-base --config config.toml
+uv run rtcm-broadcaster --config config.toml
 ```
 
 Ubuntu では `/dev/ttyUSB0` や `/dev/ttyACM0` が一般的です。USB アダプターに安定した `/dev/serial/by-id/` のパスがある場合は、再接続時の名前変更を避けるために使えます。ポートの所有グループが `dialout` でアクセス権がない場合は、次の実行後にログアウトして再ログインします。
@@ -41,10 +41,10 @@ Windows PowerShell の場合
 ```powershell
 uv python install 3.12
 uv sync
-uv run rtk-base --list-ports
+uv run rtcm-broadcaster --list-ports
 Copy-Item config.example.toml config.toml
 # config.toml の serial.port を COM3 など実際のポート名に変更
-uv run rtk-base --config config.toml
+uv run rtcm-broadcaster --config config.toml
 ```
 
 Windows ではデバイス マネージャーの「ポート (COM と LPT)」でも確認できます。いずれの OS でも QGNSS などで設定を終えたらポートを解放し、Caster を起動します。停止は Ctrl+C です。
@@ -70,7 +70,7 @@ interval = 5.0
 - `serial.port` にはポート一覧で確認した名前を指定します。ボーレートは受信機と合わせます。
 - `ntrip.mountpoint` は大文字と小文字を区別します。既定のストリームのパスは `/BASE` です。
 - `logging.interval` は秒です。既定の INFO ログに接続・切断と定期統計が出ます。
-- `auth = true` を使う場合は、起動プロセスに環境変数 `RTK_BASE_USERNAME` と `RTK_BASE_PASSWORD` を設定します。Bash では `export`、PowerShell では `$env:` で環境変数を設定できます。認証情報は ASCII の印字可能文字を使い、ユーザー名のコロンは避けます。認証はストリームに適用され、Sourcetable は公開されます。ローカルの `config.toml` は Git の対象外です。
+- `auth = true` を使う場合は、起動プロセスに環境変数 `RTCM_BROADCASTER_USERNAME` と `RTCM_BROADCASTER_PASSWORD` を設定します。Bash では `export`、PowerShell では `$env:` で環境変数を設定できます。認証情報は ASCII の印字可能文字を使い、ユーザー名のコロンは避けます。認証はストリームに適用され、Sourcetable は公開されます。ローカルの `config.toml` は Git の対象外です。
 
 ## LAN / Tailscale からの接続
 

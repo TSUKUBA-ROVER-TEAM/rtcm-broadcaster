@@ -12,7 +12,7 @@ HEADER_LIMIT = 8192
 REQUEST_TIMEOUT = 5
 WRITE_TIMEOUT = 2
 RESPONSE_HEADERS = (
-    "Server: NTRIP rtk-base\r\n"
+    "Server: NTRIP rtcm-broadcaster\r\n"
     "Ntrip-Version: Ntrip/2.0\r\n"
     "Cache-Control: no-store\r\n"
     "Connection: close\r\n"
@@ -76,7 +76,7 @@ class NtripCaster:
         auth = "B" if self.config.credentials else "N"
         body = (
             f"STR;{self.config.mountpoint};{self.config.mountpoint};RTCM 3;;0;;"
-            f"rtk-base;;0.00;0.00;0;0;rtk-base;none;{auth};N;0;\r\n"
+            f"rtcm-broadcaster;;0.00;0.00;0;0;rtcm-broadcaster;none;{auth};N;0;\r\n"
             "ENDSOURCETABLE\r\n"
         ).encode("ascii")
         status = "HTTP/1.1 200 OK" if rev2 else "SOURCETABLE 200 OK"

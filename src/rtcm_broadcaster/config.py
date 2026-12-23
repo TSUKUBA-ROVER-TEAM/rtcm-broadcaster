@@ -81,15 +81,17 @@ def load_config(path: Path) -> Config:
 
     credentials = None
     if auth:
-        user = os.environ.get("RTK_BASE_USERNAME", "")
-        password = os.environ.get("RTK_BASE_PASSWORD", "")
+        user = os.environ.get("RTCM_BROADCASTER_USERNAME", "")
+        password = os.environ.get("RTCM_BROADCASTER_PASSWORD", "")
         if (
             not user
             or not password
             or ":" in user
             or any(not 32 <= ord(c) <= 126 for c in user + password)
         ):
-            raise ValueError("set valid ASCII RTK_BASE_USERNAME and RTK_BASE_PASSWORD")
+            raise ValueError(
+                "set ASCII RTCM_BROADCASTER_USERNAME and RTCM_BROADCASTER_PASSWORD"
+            )
         credentials = (user, password)
 
     level = log.get("level", "INFO")

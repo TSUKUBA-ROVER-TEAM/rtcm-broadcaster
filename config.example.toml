@@ -6,7 +6,7 @@ baudrate = 115200
 host = "127.0.0.1"
 port = 2101
 mountpoint = "BASE"
-# auth = true  # RTK_BASE_USERNAME と RTK_BASE_PASSWORD を環境変数に設定
+# auth = true  # RTCM_BROADCASTER_USERNAME と RTCM_BROADCASTER_PASSWORD を環境変数に設定
 
 [logging]
 level = "INFO"

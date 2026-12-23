@@ -1,8 +1,8 @@
 import asyncio
 from contextlib import asynccontextmanager
 
-from rtk_base.config import NtripConfig
-from rtk_base.ntrip_caster import NtripCaster
+from rtcm_broadcaster.config import NtripConfig
+from rtcm_broadcaster.ntrip_caster import NtripCaster
 
 FRAME = bytes.fromhex("d300044ce00080ededd6")
 

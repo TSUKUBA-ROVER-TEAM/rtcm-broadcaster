@@ -3,8 +3,8 @@ import threading
 
 from serial import SerialException
 
-from rtk_base import serial_reader
-from rtk_base.config import SerialConfig
+from rtcm_broadcaster import serial_reader
+from rtcm_broadcaster.config import SerialConfig
 
 
 def test_serial_reconnect_and_cancellation(monkeypatch):
